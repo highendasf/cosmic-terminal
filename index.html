@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cosmic Hacker Terminal X</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  background:black;
+  color:#00ff88;
+  font-family:Consolas, monospace;
+  height:100vh;
+  overflow:hidden;
+}
+
+#terminal{
+  padding:20px;
+  height:100vh;
+  overflow-y:auto;
+  white-space:pre-wrap;
+}
+
+.line{
+  margin:5px 0;
+}
+
+.inputLine{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.prompt{
+  color:cyan;
+  text-shadow:0 0 10px cyan;
+  white-space:nowrap;
+}
+
+#commandInput{
+  flex:1;
+  min-width:0;
+  background:none;
+  border:none;
+  outline:none;
+  color:#00ff88;
+  font-family:Consolas;
+  font-size:16px;
+}
+
+.green{color:#00ff88;}
+.blue{color:cyan;}
+.red{color:red;}
+.purple{color:#bb66ff;}
+
+.glitch{
+  animation:glitch 0.08s infinite;
+}
+
+@keyframes glitch{
+  0%{transform:translate(2px,1px);}
+  25%{transform:translate(-2px,0);}
+  50%{transform:translate(2px,-2px);}
+  75%{transform:translate(-2px,2px);}
+  100%{transform:translate(2px,-1px);}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="terminal">
+
+<div class="line green">COSMIC TERMINAL X</div>
+<div class="line blue">CONNECTED TO AI CORE</div>
+<div class="line purple">TYPE 'ai' TO START</div>
+
+<div class="inputLine">
+  <span class="prompt">root@cosmic ></span>
+  <input id="commandInput" autocomplete="off" autofocus>
+</div>
+
+</div>
+
+<script>
+
+const terminal = document.getElementById("terminal");
+const input = document.getElementById("commandInput");
+
+let aiMode = false;
+
+/* OUTPUT */
+function addLine(text, color="green"){
+  const div = document.createElement("div");
+  div.className = "line " + color;
+  div.textContent = text;
+
+  terminal.insertBefore(div, document.querySelector(".inputLine"));
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+/* AI FUNCTION (CONNECTED TO SERVER) */
+async function askAI(message){
+
+  addLine("AI CONNECTING...", "purple");
+
+  try{
+
+    const res = await fetch("https://YOUR-SERVER-URL.onrender.com/api/ai", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await res.json();
+
+    const reply =
+      data.choices?.[0]?.message?.content ||
+      "NO RESPONSE";
+
+    addLine("AI: " + reply, "red");
+
+  }catch(err){
+    addLine("AI OFFLINE", "red");
+  }
+
+}
+
+/* INPUT SYSTEM */
+input.addEventListener("keydown", (e)=>{
+
+  if(e.key !== "Enter") return;
+
+  const cmd = input.value.trim();
+  if(cmd === "") return;
+
+  addLine("> " + cmd, "blue");
+  input.value = "";
+
+  /* AI ON */
+  if(cmd === "ai"){
+    aiMode = true;
+    addLine("AI LINK OPENED", "purple");
+    addLine("AI: WHO ARE YOU?", "red");
+    return;
+  }
+
+  /* AI OFF */
+  if(cmd === "bye"){
+    aiMode = false;
+    addLine("AI DISCONNECTED", "purple");
+    return;
+  }
+
+  /* AI MODE */
+  if(aiMode){
+    askAI(cmd);
+    return;
+  }
+
+  /* BASIC COMMANDS */
+  if(cmd === "help"){
+    addLine("ai, bye, scan, hack, status", "green");
+  }
+
+  else if(cmd === "scan"){
+    addLine("SCANNING NETWORK...", "cyan");
+  }
+
+  else if(cmd === "hack"){
+    addLine("HACKING CORE...", "green");
+    setTimeout(()=>addLine("ACCESS GRANTED", "green"),700);
+  }
+
+  else if(cmd === "status"){
+    addLine("SYSTEM STABLE", "green");
+  }
+
+  else{
+    addLine("UNKNOWN COMMAND", "red");
+  }
+
+});
+
+</script>
+
+</body>
+</html>
